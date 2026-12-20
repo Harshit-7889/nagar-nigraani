@@ -1,21 +1,103 @@
-name: MERN checks
-on: [push, pull_request]
+name: CI and GHCR
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+env:
+  SERVICES: frontend gateway auth complaints ai notifications
+
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: package-lock.json
       - run: npm ci
+      - uses: actions/cache@v5
+        with:
+          path: server/node_modules/.cache/mongodb
+          key: mongo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - run: npm run lint
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Build and exercise production images over HTTPS
+        env:
+          VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
+          VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
+        run: npm run test:production
+      - name: Export verified images
+        shell: bash
+        run: |
+          set -euo pipefail
+          images=()
+          for service in $SERVICES; do
+            image="ghcr.io/nagar-local/nagar-$service:test-$GITHUB_SHA"
+            test "$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")" = "$GITHUB_SHA"
+            images+=("$image")
+          done
+          docker save -o "$RUNNER_TEMP/images.tar" "${images[@]}"
+      - uses: actions/upload-artifact@v6
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: tested-images-${{ github.run_id }}
+          overwrite: true
+          path: ${{ runner.temp }}/images.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency: ghcr-main
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: tested-images-${{ github.run_id }}
+      - run: docker load -i images.tar
+      - name: Authenticate to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish and verify release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nagar"
+          echo "### Verified release $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          for service in $SERVICES; do
+            source="ghcr.io/nagar-local/nagar-$service:test-$GITHUB_SHA"
+            target="$prefix-$service:$GITHUB_SHA"
+            docker tag "$source" "$target"
+            docker push "$target"
+            docker pull "$target"
+            test "$(docker image inspect -f '{{.Id}}' "$source")" = "$(docker image inspect -f '{{.Id}}' "$target")"
+            echo "- $target" >> "$GITHUB_STEP_SUMMARY"
+          done
+          # An older run can finish after a newer commit has landed.
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]; then
+            for service in $SERVICES; do
+              docker tag "$prefix-$service:$GITHUB_SHA" "$prefix-$service:latest"
+              docker push "$prefix-$service:latest"
+            done
+          fi
+      - if: always()
+        run: docker logout ghcr.io
