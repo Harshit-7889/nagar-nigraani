@@ -243,7 +243,6 @@ Stores complaint timeline history such as assignment, status change, comment, an
 - `GET /api/complaints/heatmap` - Get map points for complaint heatmap
 - `GET /api/complaints/analytics/summary` - Get dashboard metrics
 - `PATCH /api/complaints/:id/status` - Update complaint status
-- `PATCH /api/complaints/:id/reassign` - Reassign complaint
 - `POST /api/complaints/:id/comments` - Add a comment
 - `POST /api/complaints/:id/rating` - Submit citizen rating
 
@@ -391,7 +390,7 @@ npm run build
 npm run test:e2e
 ```
 
-Local verification on Windows passed 12 Node tests, five Chrome scenarios, lint and the production build. The browser checks include a landing page at five viewport widths, category selection through sign-in and the mobile official queue. A separate API restart check retrieved the same saved complaint.
+Local verification on Windows passed 18 Node tests, seven Chrome scenarios, lint and the production build. The browser checks include a landing page at five viewport widths, category selection through sign-in and the mobile official queue. A separate API restart check retrieved the same saved complaint.
 
 The browser tests build an isolated preview on 127.0.0.1:5192 and a temporary API on port 5193. They use installed Chrome on Windows. On Linux or macOS first run `npx playwright install chromium`. External HTTPS services are blocked in the tests. The demo uses synthetic data and a random password. CI runs the same checks on pushes and pull requests.
 
@@ -402,11 +401,21 @@ The browser tests build an isolated preview on 127.0.0.1:5192 and a temporary AP
 - Server-issued AI suggestions expire after 30 minutes and are bound to the submitting account and report text. Review decisions are logged on the complaint. A suggestion does not establish that a photo is authentic.
 - Citizen history shows 20 reports per page. Tab counts apply to the current page. Heatmaps display up to 1,000 recent records within 90 days. The official queue still fetches all matching records.
 - Resident evidence is stored privately in MongoDB. Resolution uploads require Cloudinary. External classification needs Gemini. Neither live provider is exercised in the automated tests.
-- Pending before broader use are stricter assignment and comment permissions, server-side checks for rating eligibility and consolidation of the scheduled and on-read escalation logic. Use synthetic data for evaluation.
+- Pending before broader use are stricter assignment and comment permissions, citizen-only rating permissions and consolidation of the scheduled and on-read escalation logic. Use synthetic data for evaluation.
 
 ## AI-assisted development
 
-Stitch supplied visual references for the landing page and the citizen and official dashboards. The React implementation uses locally hosted Manrope, Lucide icons and a custom SVG illustration of Pune. Codex assisted with UI implementation, validation, test automation, the disposable demo and retry handling. Code0 activities are pending. The [development checklist](doc/CODE0_CHECKLIST.md) lists planned work and independent verification steps.
+I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for five review and test-planning sessions. The table distinguishes findings checked against the repository from changes still under consideration.
+
+| Activity | How Code0 helped | Independent check and outcome |
+| --- | --- | --- |
+| Trace a complaint | Mapped the frontend, gateway, services and shared MongoDB models. | Compared the [gateway routes](packages/runtime/config/services.js) with the [review router](services/complaints/src/reviews/reviewRoutes.js). The official assigns a department through the review endpoint. Removed an obsolete reassignment route from this README. |
+| Review permissions | Flagged gaps in comment ownership and rating permissions. | Compared the [routes](services/complaints/src/complaints/complaintRoutes.js) and [controller](services/complaints/src/complaints/complaintController.js). Comments lack a citizen ownership check. Ratings check ownership but allow both roles. Both findings remain open. |
+| Design retry and rating tests | Proposed duplicate submission and concurrent rating scenarios. | The [existing API tests](server/test/api.test.js) passed the interrupted-write retry scenario. The rating update requires a resolved, unrated report. The proposed concurrent test is pending and should accept either request as the winner. |
+| Check AI fallback | Traced preview, background processing and manual review during outages. | The [gateway test](server/test/services.test.js) passed with AI stopped. Classification returned 503, the official assigned a report, and the citizen received a notification. Live Gemini and quota exhaustion were outside this check. |
+| Review overdue complaints | Proposed one shared escalation processor and a test for overlapping requests. | Compared the [scheduled sweep](services/complaints/src/complaints/escalationService.js) with [request processing](services/complaints/src/complaints/complaintEscalation.js). The sweep can set the flag before the request writes history and notifications. Consolidation and concurrency tests remain proposed. |
+
+Stitch supplied visual references. An AI coding assistant also helped with UI implementation, validation, test automation, the disposable demo and retry handling.
 
 ## Future Scope
 

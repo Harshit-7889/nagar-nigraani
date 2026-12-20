@@ -2,7 +2,7 @@
 
 Based on the [Frigga Cloud gap report](FRIGGA_GAP_REPORT.md). The target demonstration is a citizen reporting a Pune issue, an official claiming and resolving it, and the citizen rating the outcome.
 
-**Codex progress** — Both clean installations, lint, 12 automated checks and the production build passed on Windows with Node 24.19.0, npm 11.17.0 and disposable MongoDB 7.0.24. A separate check restarted the API process and retrieved the original complaint with the original session. See the [setup instructions](../README.md#setup-instructions).
+**Initial verification** — Both clean installations, lint, 12 automated checks and the production build passed on Windows with Node 24.19.0, npm 11.17.0 and disposable MongoDB 7.0.24. A separate check restarted the API process and retrieved the original complaint with the original session. See the [setup instructions](../README.md#setup-instructions).
 
 **Browser verification** — Headless Chrome passed the mobile citizen and desktop official journey, including registration, refresh, text-only submission, assignment, work, resolution, rating and logout. A second scenario passed network retry, session expiration and draft recovery. A third verified missing and out-of-bounds locations, AI timeout fallback, missing upload configuration, photo removal and successful resubmission. Two further scenarios verified landing navigation and category selection across five viewport widths, and search, filters, maps and report cards on a mobile official dashboard. The README contains current synthetic screenshots.
 

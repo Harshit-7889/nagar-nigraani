@@ -1,6 +1,6 @@
 # Code0 development checklist
 
-These are proposed sessions. None has been completed in Code0 yet. Use the [Frigga extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) inside VS Code. Use the disposable test database. Keep credentials, tokens and real reports out of prompts and screenshots.
+The five completed review sessions are summarized in the [README](../README.md#ai-assisted-development). The items below are follow-up ideas for future testing.
 
 ## 1. Complaint permissions
 
@@ -20,12 +20,8 @@ The interface already shows feedback without an image. Ask Code0 to enforce rati
 
 ## 3. Escalation consistency
 
-Ask Code0 to compare server/src/services/complaintEscalation.js with escalationService.js and the timer in server.js. Plan one scheduled implementation with retry-safe events and notifications. Remove write effects from GET handlers. Keep the disposable demo representative of the updated behavior.
+Ask Code0 to compare services/complaints/src/complaints/complaintEscalation.js with escalationService.js and the timer in services/complaints/src/scheduler.js. Plan one scheduled implementation with retry-safe events and notifications. Remove write effects from GET handlers. Keep the disposable demo representative of the updated behavior.
 
 - Run overlapping sweeps on an overdue assigned complaint. Count one escalation event and one notification per intended recipient.
 - Repeat with resolved, rejected and future-due reports. Verify no escalation.
 - Simulate a notification failure, retry and check both delivery and deduplication.
-
-## Evidence to add to README after each session
-
-Record the task, actual prompt, Code0 recommendation, accepted and rejected changes, independent checks and observed results. Link the relevant commit or test. Run `npm test`, `npm run lint` and `npm run test:e2e` from the project root. Report failures as well as successful retests. Remove the pending note only after three to five genuine activities.
