@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <!-- The app supplies both palettes. Avoid a second automatic recoloring pass. -->
+    <meta name="darkreader-lock" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Apply the saved palette before the first paint, even on a slow connection.
+      let choice;
+      try { choice = localStorage.getItem("nn-appearance"); } catch {}
+      const night = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = night ? "dark" : "light";
+    </script>
+    <style>html[data-theme="light"] { background: #f7fcff; color-scheme: only light; } html[data-theme="dark"] { background: #111225; color-scheme: dark; }</style>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <title>Nagar Nigraani | Pune Civic Reports</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

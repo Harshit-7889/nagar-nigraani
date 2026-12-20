@@ -1,0 +1,11 @@
+{
+  "name": "@nagar/contracts",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./rules": "./rules.js",
+    "./taxonomy": "./taxonomy.js",
+    "./pune": "./pune.js"
+  }
+}

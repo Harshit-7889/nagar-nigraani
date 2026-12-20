@@ -1,0 +1,356 @@
+
+:root {
+    --bg-base: #f4f8f9;
+    --bg-muted: #dcecf3;
+    --surface: rgba(255, 255, 255, 0.86);
+    --surface-strong: #ffffff;
+    --text-primary: #102023;
+    --text-secondary: #4f6470;
+    --brand: #0e7490;
+    --shadow-soft: 0 10px 30px rgba(8, 43, 58, 0.09);
+    --shadow-card: 0 14px 44px rgba(8, 43, 58, 0.13);
+    --radius-xl: 22px;
+    --radius-lg: 16px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Manrope Variable", sans-serif;
+}
+
+html,
+body,
+#root {
+    min-height: 100%;
+}
+
+body {
+    color: var(--text-primary);
+    background:
+        radial-gradient(circle at 10% 10%, rgba(14, 116, 144, 0.18), transparent 28%),
+        radial-gradient(circle at 88% 14%, rgba(245, 158, 11, 0.18), transparent 26%),
+        radial-gradient(circle at 70% 85%, rgba(22, 163, 74, 0.12), transparent 30%),
+        linear-gradient(135deg, var(--bg-base) 0%, var(--bg-muted) 100%);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.surface-card {
+    background: var(--surface);
+    border: 1px solid rgba(15, 95, 118, 0.12);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(8px);
+    border-radius: var(--radius-xl);
+}
+
+.surface-card {
+    padding: clamp(14px, 2vw, 22px);
+}
+
+.brand-button {
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.metric-tile {
+    border: 1px solid rgba(15, 95, 118, 0.14);
+    background: var(--surface-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    padding: 12px 14px;
+}
+
+.metric-label {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.metric-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-top: 4px;
+}
+
+.frost-panel {
+    background: var(--surface);
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(15, 95, 118, 0.12);
+    box-shadow: var(--shadow-soft);
+}
+
+.gamification-shell {
+    border-radius: 26px;
+    padding: clamp(16px, 2.4vw, 24px);
+    border: 1px solid rgba(15, 95, 118, 0.2);
+    background:
+        radial-gradient(circle at 6% 12%, rgba(14, 116, 144, 0.08), transparent 28%),
+        radial-gradient(circle at 94% 8%, rgba(245, 158, 11, 0.1), transparent 30%),
+        rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-card);
+    color: var(--text-primary);
+}
+
+.gamification-header {
+    display: flex;
+    gap: 14px;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.gamification-kicker {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+.gamification-title {
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+}
+
+.gamification-subtitle {
+    font-size: 0.9rem;
+    max-width: 52ch;
+    color: var(--text-secondary);
+    margin-top: 6px;
+}
+
+.gamification-points-tile {
+    border-radius: 16px;
+    border: 1px solid rgba(14, 116, 144, 0.2);
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.08), rgba(14, 116, 144, 0.02));
+    padding: 10px 14px;
+    min-width: 132px;
+}
+
+.gamification-points-tile.rank-starter {
+    border-color: rgba(100, 116, 139, 0.35);
+    background: linear-gradient(135deg, rgba(100, 116, 139, 0.15), rgba(100, 116, 139, 0.05));
+}
+
+.gamification-points-tile.rank-watcher {
+    border-color: rgba(14, 116, 144, 0.3);
+}
+
+.gamification-points-tile.rank-helper {
+    border-color: rgba(22, 163, 74, 0.35);
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.14), rgba(22, 163, 74, 0.04));
+}
+
+.gamification-points-tile.rank-hero {
+    border-color: rgba(2, 132, 199, 0.35);
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(2, 132, 199, 0.04));
+}
+
+.gamification-points-tile.rank-champion {
+    border-color: rgba(217, 119, 6, 0.35);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.05));
+}
+
+.gamification-points-tile.rank-guardian {
+    border-color: rgba(109, 40, 217, 0.35);
+    background: linear-gradient(135deg, rgba(109, 40, 217, 0.14), rgba(109, 40, 217, 0.05));
+}
+
+.gamification-points-tile.rank-sentinel {
+    border-color: rgba(15, 23, 42, 0.35);
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.16), rgba(15, 23, 42, 0.05));
+}
+
+.gamification-points-tile p {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.gamification-points-tile h4 {
+    font-size: 1.9rem;
+    line-height: 1;
+    margin-top: 4px;
+    font-weight: 800;
+}
+
+.gamification-progress-wrap {
+    margin-top: 16px;
+}
+
+.gamification-progress-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(14, 116, 144, 0.12);
+    overflow: hidden;
+}
+
+.gamification-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #0e7490, #f59e0b);
+    transition: width 260ms ease;
+}
+
+.gamification-metrics-grid {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.gamification-metric-card {
+    border-radius: 14px;
+    border: 1px solid rgba(15, 95, 118, 0.14);
+    background: rgba(255, 255, 255, 0.72);
+    padding: 10px;
+}
+
+.gamification-metric-card p {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+}
+
+.gamification-metric-card h4 {
+    margin-top: 5px;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.gamification-panel {
+    border-radius: 14px;
+    border: 1px solid rgba(15, 95, 118, 0.14);
+    background: rgba(255, 255, 255, 0.72);
+    padding: 12px;
+}
+
+.gamification-panel-title {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+.gamification-action-list {
+    margin-top: 10px;
+    display: grid;
+    gap: 8px;
+}
+
+.gamification-action-list div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 10px;
+    border: 1px solid rgba(15, 95, 118, 0.12);
+    background: rgba(255, 255, 255, 0.85);
+    padding: 8px 10px;
+}
+
+.gamification-action-list.compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gamification-action-list p {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.gamification-action-list span {
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.gamification-badges {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.gamification-badge {
+    border-radius: 12px;
+    border: 1px solid rgba(15, 95, 118, 0.14);
+    padding: 10px;
+}
+
+.gamification-badge.unlocked {
+    background: rgba(22, 163, 74, 0.12);
+    border-color: rgba(22, 163, 74, 0.26);
+}
+
+.gamification-badge.locked {
+    background: rgba(148, 163, 184, 0.14);
+}
+
+.gamification-badge p {
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.gamification-badge span {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.loading-pop {
+    animation: loading-pop 420ms ease-out both;
+}
+
+@keyframes loading-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.Toastify__toast {
+    border-radius: 14px !important;
+    border: 1px solid rgba(15, 95, 118, 0.16);
+    box-shadow: var(--shadow-card) !important;
+}
+
+.Toastify__progress-bar {
+    background: linear-gradient(90deg, #0e7490, #16a34a) !important;
+}
+
+@media (max-width: 1023px) {
+    .gamification-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gamification-action-list.compact {
+        grid-template-columns: 1fr;
+    }
+
+    .gamification-badges {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

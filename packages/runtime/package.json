@@ -1,0 +1,16 @@
+{
+  "name": "@nagar/runtime",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "@nagar/contracts": "1.0.0"
+  }
+}

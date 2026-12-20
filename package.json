@@ -1,0 +1,36 @@
+{
+  "name": "nagar-nigraani",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint apps/web/src apps/web/test packages services scripts server/src server/scripts server/test e2e",
+    "test": "npm test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "test:production": "node scripts/test-docker.js --production",
+    "dev": "npm run dev --workspace @nagar/web --",
+    "dev:all": "node scripts/dev-all.js",
+    "build": "npm run build --workspace @nagar/web --",
+    "preview": "npm run preview --workspace @nagar/web --",
+    "start:auth": "npm start --workspace @nagar/auth",
+    "start:complaints": "npm start --workspace @nagar/complaints",
+    "start:ai": "npm start --workspace @nagar/ai",
+    "start:notifications": "npm start --workspace @nagar/notifications",
+    "start:gateway": "npm run start:gateway --workspace server"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^16.5.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "server",
+    "packages/*",
+    "services/*"
+  ],
+  "dependencies": {
+    "@nagar/runtime": "1.0.0"
+  }
+}

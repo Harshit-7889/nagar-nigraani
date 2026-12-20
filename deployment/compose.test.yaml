@@ -1,0 +1,41 @@
+services:
+  auth:
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    environment:
+      MONGO_LOOPBACK_HOST: host.docker.internal
+  complaints:
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: services/complaints/Dockerfile
+    environment:
+      MONGO_LOOPBACK_HOST: host.docker.internal
+  ai:
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: services/ai/Dockerfile
+    environment:
+      MONGO_LOOPBACK_HOST: host.docker.internal
+  notifications:
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: services/notifications/Dockerfile
+    environment:
+      MONGO_LOOPBACK_HOST: host.docker.internal
+  gateway:
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+  frontend:
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+  edge:
+    ports: !override ["127.0.0.1:5192:443", "127.0.0.1:5194:80"]

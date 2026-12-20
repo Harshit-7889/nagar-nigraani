@@ -1,0 +1,119 @@
+x-container: &container
+  restart: unless-stopped
+  stop_grace_period: 40s
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-node: &node
+  <<: *container
+  init: true
+  read_only: true
+  tmpfs: [/tmp:size=32m]
+  cap_drop: [ALL]
+
+x-db: &db
+  NODE_ENV: production
+  SERVICE_HOST: 0.0.0.0
+  MONGODB_URI: ${MONGODB_URI:?Set MONGODB_URI}
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+
+x-health: &health
+  interval: 15s
+  timeout: 5s
+  start_period: 30s
+  retries: 4
+
+services:
+  auth:
+    <<: *node
+    image: ghcr.io/${GHCR_OWNER:?Set GHCR_OWNER}/nagar-auth:${IMAGE_TAG:?Set IMAGE_TAG}
+    mem_limit: 192m
+    environment:
+      <<: *db
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5101/api/health').then(r => process.exit(r.ok ? 0 : 1))"]
+
+  complaints:
+    <<: *node
+    image: ghcr.io/${GHCR_OWNER:?Set GHCR_OWNER}/nagar-complaints:${IMAGE_TAG:?Set IMAGE_TAG}
+    mem_limit: 384m
+    environment:
+      <<: *db
+      GEMINI_ENABLED: ${GEMINI_ENABLED:-false}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5102/api/health').then(r => process.exit(r.ok ? 0 : 1))"]
+
+  ai:
+    <<: *node
+    image: ghcr.io/${GHCR_OWNER:?Set GHCR_OWNER}/nagar-ai:${IMAGE_TAG:?Set IMAGE_TAG}
+    mem_limit: 256m
+    environment:
+      <<: *db
+      GEMINI_ENABLED: ${GEMINI_ENABLED:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash-lite}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-12}
+      AI_USER_LIMIT: ${AI_USER_LIMIT:-4}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5103/api/health').then(r => process.exit(r.ok ? 0 : 1))"]
+
+  notifications:
+    <<: *node
+    image: ghcr.io/${GHCR_OWNER:?Set GHCR_OWNER}/nagar-notifications:${IMAGE_TAG:?Set IMAGE_TAG}
+    mem_limit: 160m
+    environment:
+      <<: *db
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5104/api/health').then(r => process.exit(r.ok ? 0 : 1))"]
+
+  gateway:
+    <<: *node
+    image: ghcr.io/${GHCR_OWNER:?Set GHCR_OWNER}/nagar-gateway:${IMAGE_TAG:?Set IMAGE_TAG}
+    mem_limit: 160m
+    environment:
+      NODE_ENV: production
+      GATEWAY_HOST: 0.0.0.0
+      CORS_ORIGIN: https://${DOMAIN:?Set DOMAIN}
+      AUTH_URL: http://auth:5101
+      COMPLAINTS_URL: http://complaints:5102
+      AI_URL: http://ai:5103
+      NOTIFICATIONS_URL: http://notifications:5104
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r => process.exit(r.ok ? 0 : 1))"]
+
+  frontend:
+    <<: *container
+    image: ghcr.io/${GHCR_OWNER:?Set GHCR_OWNER}/nagar-frontend:${IMAGE_TAG:?Set IMAGE_TAG}
+    mem_limit: 64m
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+
+  edge:
+    <<: *container
+    image: caddy:2-alpine
+    mem_limit: 96m
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deployment/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8090/health"]
+
+volumes:
+  certificates:
+  config:
