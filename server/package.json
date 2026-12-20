@@ -6,7 +6,7 @@
   "main": "src/server.js",
   "scripts": {
     "lint": "eslint src scripts test",
-    "test": "node --test",
+    "test": "node --test --test-concurrency=1",
     "demo": "node scripts/demo.js",
     "demo:gemini": "node scripts/demo.js --gemini",
     "dev": "nodemon src/server.js",
