@@ -1,15 +1,23 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { writeFileSync, unlinkSync } from "node:fs";
 import assert from "node:assert/strict";
 import { request } from "@playwright/test";
+import { isIPv4 } from "node:net";
 import mongoose from "mongoose";
 import { startSandbox, seedDemo } from "../server/scripts/sandbox.js";
 
 const root = process.cwd();
 const production = process.argv.includes("--production");
 process.chdir("server");
-const db = await startSandbox("test");
+// On Linux, bind the disposable database to loopback and Docker's private bridge.
+let bridge;
+if (production && process.platform === "linux") {
+  bridge = execFileSync("docker", ["network", "inspect", "bridge", "--format",
+    "{{(index .IPAM.Config 0).Gateway}}"], { encoding: "utf8" }).trim();
+  assert.ok(isIPv4(bridge), "Docker needs an IPv4 bridge for the test database");
+}
+const db = await startSandbox("test", bridge);
 process.chdir(root);
 const password = randomBytes(16).toString("hex");
 const file = ".docker-test-" + process.pid + ".local";
@@ -22,11 +30,24 @@ if (production) {
   options.push("-f", "compose.prod.yaml", "-f", "deployment/compose.test.yaml", "--env-file", file);
   Object.assign(env, {
     TEST_PRODUCTION: "1", DOMAIN: "localhost", GHCR_OWNER: "nagar-local",
-    IMAGE_TAG: "test-" + process.pid, GEMINI_ENABLED: "false", GEMINI_API_KEY: "",
+    IMAGE_TAG: "test-" + (process.env.GITHUB_SHA || process.pid),
+    TEST_DB_HOST: bridge || "host.docker.internal",
+    GEMINI_ENABLED: "false", GEMINI_API_KEY: "",
+  });
+}
+// Keep draining the sandbox MongoDB output while Docker and Playwright run.
+function run(command, args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { env, stdio: "inherit" });
+    child.once("error", reject);
+    child.once("close", code => {
+      if (code === 0) resolve();
+      else reject(new Error(command + " exited with code " + code));
+    });
   });
 }
 function compose(...args) {
-  execFileSync("docker", [...options, ...args], { env, stdio: "inherit" });
+  return run("docker", [...options, ...args]);
 }
 async function snapshot() {
   const records = {};
@@ -65,20 +86,20 @@ try {
   await seedDemo(db, password);
   writeFileSync(file, "MONGODB_URI=" + env.MONGODB_URI + "\nJWT_SECRET=" + env.JWT_SECRET + "\nGEMINI_ENABLED=false\n");
   try {
-    compose("up", "-d", "--wait", "--wait-timeout", "90", "--build");
-    compose("stats", "--no-stream");
-    execFileSync(process.execPath, ["node_modules/@playwright/test/cli.js", "test"], { env, stdio: "inherit" });
+    await compose("up", "-d", "--wait", "--wait-timeout", "90", "--build");
+    await compose("stats", "--no-stream");
+    await run(process.execPath, ["node_modules/@playwright/test/cli.js", "test"]);
     const before = await snapshot();
-    compose("up", "-d", "--no-build", "--force-recreate", "--wait", "--wait-timeout", "90");
+    await compose("up", "-d", "--no-build", "--force-recreate", "--wait", "--wait-timeout", "90");
     assert.ok(before === await snapshot(), "Stored documents changed across recreation");
     console.log("All stored documents match after recreation");
     if (production) await verifyEdge();
   } catch (error) {
-    compose("ps", "-a");
-    compose("logs", "--tail", "5");
+    await compose("ps", "-a");
+    await compose("logs", "--tail", "5");
     throw error;
   } finally {
-    compose("down", "--volumes");
+    await compose("down", "--volumes");
   }
 } finally {
   await mongoose.disconnect();

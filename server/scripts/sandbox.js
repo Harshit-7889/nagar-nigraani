@@ -7,11 +7,12 @@ import { User } from "@nagar/runtime/users/User.js";
 import { Complaint } from "@nagar/runtime/complaints/Complaint.js";
 
 // Create a new local database before importing any module that reads dotenv.
-export async function startSandbox(mode) {
+export async function startSandbox(mode, bridge) {
   if (!["test", "demo"].includes(mode) || process.env.NODE_ENV === "production") {
     throw new Error("Only local test and demo runs are supported");
   }
   const db = await MongoMemoryServer.create({
+    instance: { ip: bridge ? "127.0.0.1," + bridge : "127.0.0.1" },
     binary: { downloadDir: resolve("node_modules/.cache/mongodb") },
   });
   Object.assign(process.env, {

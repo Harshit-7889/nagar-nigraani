@@ -1,5 +1,7 @@
 # Nagar Nigraani
 
+[![CI and GHCR](https://github.com/Harshit-7889/nagar-nigraani/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Harshit-7889/nagar-nigraani/actions/workflows/checks.yml)
+
 <p align="center">
 	<img src="./apps/web/public/logo.png" alt="Nagar Nigraani logo" width="180" height="180" />
 </p>
@@ -97,6 +99,8 @@ Use `docker compose ps` for health, `docker compose logs -f complaints` for logs
 After `npm ci` and browser setup, run `node scripts/test-docker.js` to exercise the browser suite on ports 5192 and 5193 with disposable MongoDB and Gemini disabled. The script recreates all six containers, compares stored documents and tears down the test stack.
 
 ## Production Compose
+
+GitHub Actions runs verification on pushes and pull requests. Successful main branch runs publish the six tested images to `ghcr.io/harshit-7889/nagar-<service>` using the full commit SHA. Use the SHA from the successful publish summary for deployments. The current main release also gets the `latest` tag. Set the Actions variables `VITE_CLOUDINARY_CLOUD_NAME` and `VITE_CLOUDINARY_UPLOAD_PRESET` before building if using unsigned resolution uploads. The workflow uses disposable MongoDB and a temporary JWT key.
 
 Run `npm run test:production` from the root with Docker Desktop running, current Compose v2.24.4+ and the browser test dependencies installed. The test builds the six images locally, adds Caddy and uses a disposable database. It reserves localhost ports 5192 and 5194. Playwright accepts the temporary local certificate. The test compares all documents after container recreation and checks HTTP redirects and rate limits.
 
